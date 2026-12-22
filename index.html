@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Workshop job desk</title>
+<meta name="claude:search" content="A car workshop manager on one page with five tabs: job entry, cost estimate, service due, inspection and settings. The user fills in a job form and each entry is added to a data table below it, which stays after a refresh. Clean blue and white design with cards, status labels and a light or dark theme. Also called a garage job card, form with data table, or CRUD demo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== 1. Colours: light theme first, dark theme second. The page follows the device setting. ===== */
+:root{
+ color-scheme:light dark;
+ --bg:light-dark(#F5F7FA,#0F172A);          /* page */
+ --card:light-dark(#FFFFFF,#1E293B);        /* cards */
+ --ink:light-dark(#0F172A,#F1F5F9);         /* text */
+ --dim:light-dark(#475569,#CBD5E1);         /* small text */
+ --main:light-dark(#1D4ED8,#2563EB);        /* main buttons, white text on top */
+ --main-hover:light-dark(#1E40AF,#1D4ED8);
+ --main-press:light-dark(#1E3A8A,#1E40AF);
+ --link:light-dark(#1D4ED8,#93C5FD);        /* blue text and links */
+ --tint:light-dark(#EFF6FF,#172554);        /* light blue */
+ --tint-press:light-dark(#DBEAFE,#1E3A8A);
+ --line:light-dark(#E2E8F0,#334155);        /* card lines */
+ --edge:light-dark(#64748B,#94A3B8);        /* input borders */
+ --btn-line:light-dark(#CBD5E1,#475569);    /* plain button borders */
+ --soft:light-dark(#F1F5F9,#273449);        /* table heading row, disabled */
+ --row-hover:light-dark(#F8FAFC,#233044);
+ --ok:light-dark(#15803D,#4ADE80);   --ok-bg:light-dark(#F0FDF4,#052E16);    /* success */
+ --warn:light-dark(#B45309,#FBBF24); --warn-bg:light-dark(#FFFBEB,#422006);  /* warning */
+ --bad:light-dark(#B91C1C,#F87171);  --bad-bg:light-dark(#FEF2F2,#450A0A);   /* danger: delete, errors, Fix now */
+ --bad-fill:light-dark(#B91C1C,#DC2626);--bad-press:light-dark(#991B1B,#B91C1C);
+ --on-mark:light-dark(#FFFFFF,#0F172A);     /* text on a filled success, warning or danger colour */
+ --focus:light-dark(#1D4ED8,#93C5FD);       /* keyboard focus ring */
+ --toast-bg:light-dark(#0F172A,#F1F5F9);--toast-ink:light-dark(#F1F5F9,#0F172A);--toast-link:light-dark(#93C5FD,#1D4ED8);
+ --shadow:0 1px 2px light-dark(#0F172A0F,#0000004D),0 4px 14px light-dark(#0F172A0F,#00000033);
+ /* Sizes used in every tab */
+ --radius:10px;--r-sm:8px;--pad:24px;--gap:24px;
+ --fs-xs:13px;--fs-sm:14px;--fs-btn:15px;--fs-h2:22px;--fs-h3:18px;
+ --font:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+ --speed:150ms;
+ /* Icons (simple SVG line drawings, coloured by the text colour) */
+ --i-list:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='6' y='4' width='12' height='17' rx='2'/%3E%3Cpath d='M9 3h6v3H9zM9 11h6M9 15h4'/%3E%3C/svg%3E");--i-calc:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='3' width='14' height='18' rx='2'/%3E%3Cpath d='M8 7h8M8.5 11.5h0M12 11.5h0M15.5 11.5h0M8.5 15h0M12 15h0M15.5 15h0M8.5 18h0M12 18h0M15.5 18h0'/%3E%3C/svg%3E");--i-cal:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15' rx='2'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E");--i-check-c:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8 12 3 3 5-6'/%3E%3C/svg%3E");--i-sliders:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h10M18 7h2M4 17h4M12 17h8'/%3E%3Ccircle cx='16' cy='7' r='2'/%3E%3Ccircle cx='10' cy='17' r='2'/%3E%3C/svg%3E");
+ --i-ok:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E");--i-x:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E");--i-copy:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8' y='8' width='12' height='12' rx='2'/%3E%3Cpath d='M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2'/%3E%3C/svg%3E");--i-trash:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3'/%3E%3C/svg%3E");--i-pen:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4'/%3E%3C/svg%3E");--i-plus:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");
+ --i-sort:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 10l4-4 4 4M8 14l4 4 4-4'/%3E%3C/svg%3E");
+ --i-redo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4'/%3E%3C/svg%3E");--i-down:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M7 10l5 5 5-5M5 20h14'/%3E%3C/svg%3E");--i-up:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20V9M7 14l5-5 5 5M5 4h14'/%3E%3C/svg%3E");--i-clock:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");--i-alert:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 2 20h20zM12 10v4M12 17h0'/%3E%3C/svg%3E");
+ --i-next:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E");--i-open:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+
+/* ===== 2. Base ===== */
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased}
+.band{padding-inline:max(16px,calc((100vw - 1240px)/2),4vw)}
+h1,h2,h3{font-weight:700;line-height:1.2;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:var(--fs-h2)}h3{font-size:var(--fs-h3)}p{margin:0}
+.dim{color:var(--dim)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== 3. Buttons and fields ===== */
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:var(--r-sm);transition:background-color var(--speed),border-color var(--speed),color var(--speed),box-shadow var(--speed)}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;font-size:var(--fs-btn);font-weight:600;cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--btn-line)}
+button.main,[data-a=sample]{background:var(--main);border-color:var(--main);color:#fff}
+[data-a=del],#wipe{color:var(--bad);border-color:var(--bad)}
+button.fill-danger{background:var(--bad-fill);border-color:var(--bad-fill);color:#fff}
+input,select{width:100%;padding:8px 12px;background:var(--card);border:1px solid var(--edge)}
+input::placeholder{color:var(--edge);opacity:1}
+/* Pressed styles are in section 9, after hover, so they win over it */
+/* Disabled */
+button:disabled,button.main:disabled{background:var(--soft);border-color:var(--line);color:var(--dim);cursor:not-allowed;box-shadow:none}
+/* Keyboard focus: a strong ring, different from hover */
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+input:focus-visible,select:focus-visible{outline-offset:0;border-color:var(--focus)}
+/* Icons on tabs and main buttons */
+[role=tab]::before,#save::before,#cancel::before,#csv::before,#wipe::before,[data-a]::before,#e-save::before,#i-reset::before,#i-copy::before,#b-down::before,#b-up::before,#ask-ok::before,#s-save::before,#wb-next::before,#jn-go::before,#d-go::before{content:"";flex:none;width:18px;height:18px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+#t-jobs{--i:var(--i-list)}#t-estimate{--i:var(--i-calc)}#t-service{--i:var(--i-cal)}#t-inspect{--i:var(--i-check-c)}#t-settings{--i:var(--i-sliders)}
+#save,#e-save,#s-save,#ask-ok[data-i=ok]{--i:var(--i-ok)}#wb-next,#jn-go,#d-go{--i:var(--i-next)}[data-a=open]{--i:var(--i-open)}#cancel{--i:var(--i-x)}#csv,#i-copy{--i:var(--i-copy)}#wipe,[data-a=del],#ask-ok[data-i=trash]{--i:var(--i-trash)}
+[data-a=edit]{--i:var(--i-pen)}[data-a=sample]{--i:var(--i-plus)}#i-reset{--i:var(--i-redo)}#b-down{--i:var(--i-down)}#b-up,#ask-ok[data-i=up]{--i:var(--i-up)}
+
+/* ===== 4. Header and tabs ===== */
+header{background:var(--card);border-bottom:1px solid var(--line);padding-block:18px}
+header .row{justify-content:space-between;gap:16px 32px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{flex:none;width:48px;height:48px;padding:11px;border-radius:12px;background:var(--main);color:#fff}
+h1{font-size:clamp(20px,3vw,26px);overflow-wrap:anywhere}
+#sub{color:var(--dim);font-size:var(--fs-sm)}
+.nums{display:flex;gap:10px;margin:0}
+.nums div{display:flex;flex-direction:column-reverse;min-width:92px;padding:8px 14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg)}
+.nums dd{margin:0;font-size:22px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}.nums dt{font-size:var(--fs-xs);color:var(--dim)}
+nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 1px 3px light-dark(#0F172A0D,#0000004D)}
+[role=tablist]{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+[role=tab]{flex:none;min-height:52px;padding:0 14px;border:0;border-radius:0;background:none;color:var(--dim);box-shadow:inset 0 -3px 0 transparent}
+[role=tab][aria-selected=true]{color:var(--link);background:var(--tint);box-shadow:inset 0 -3px 0 var(--link)}
+[role=tab]:focus-visible{outline-offset:-3px}
+/* Fade and arrow on a side where more tabs are hidden (classes l and r are set by edges()) */
+.tabwrap{position:relative}
+.tabwrap::before,.tabwrap::after{position:absolute;top:0;bottom:0;width:40px;display:grid;align-items:center;font-size:26px;font-weight:600;color:var(--dim);pointer-events:none;opacity:0;transition:opacity .2s;z-index:1}
+.tabwrap::before{content:"‹";content:"‹" / "";left:0;justify-items:start;padding-left:2px;background:linear-gradient(to right,var(--card) 45%,transparent)}
+.tabwrap::after{content:"›";content:"›" / "";right:0;justify-items:end;padding-right:2px;background:linear-gradient(to left,var(--card) 45%,transparent)}
+.tabwrap.l::before,.tabwrap.r::after{opacity:1}
+main{padding-block:24px 64px;min-height:70vh}
+.notice{display:flex;gap:10px;align-items:flex-start;background:var(--warn-bg);border:1px solid var(--warn);border-left-width:4px;border-radius:var(--r-sm);padding:12px 16px;margin-bottom:20px}
+.notice::before{content:"";flex:none;width:20px;height:20px;margin-top:2px;background:var(--warn);-webkit-mask:var(--i-alert) center/contain no-repeat;mask:var(--i-alert) center/contain no-repeat}
+
+/* ===== 5. Cards and forms (the same in every tab) ===== */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:var(--pad)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:var(--gap);align-items:start}
+.records,.cards>.card+.card{margin-top:var(--gap)}
+.cards{max-width:860px}
+.head{margin-bottom:20px}.head p{color:var(--dim);max-width:65ch;margin-top:4px;font-size:var(--fs-btn)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px}
+.f label{display:block;font-size:var(--fs-sm);font-weight:600;margin-bottom:6px}
+.f small{display:flex;gap:6px;align-items:center;font-size:var(--fs-xs);color:var(--dim);margin-top:4px}
+.f.bad input,.f.bad select{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
+.f.bad small{color:var(--bad);font-weight:600}
+.f.bad small::before,#b-msg.bad::before{content:"";flex:none;width:15px;height:15px;background:currentColor;-webkit-mask:var(--i-alert) center/contain no-repeat;mask:var(--i-alert) center/contain no-repeat}
+.actions{margin-top:24px}
+.plate{position:relative;background:#fff;color:#0F172A;border:2px solid #0F172A;border-radius:8px;padding:10px 14px 12px 46px;text-align:center;margin-bottom:20px}
+.plate::before{content:"";position:absolute;inset:0 auto 0 0;width:30px;background:#1D4ED8;border-radius:5px 0 0 5px}
+.plate span{display:block;font-size:12px;font-weight:600;color:#475569;text-transform:uppercase;letter-spacing:.08em}
+.plate output{display:block;font-size:clamp(30px,4vw,40px);font-weight:700;letter-spacing:.06em;line-height:1.2;overflow-wrap:anywhere}
+.next{font-size:20px;font-weight:700}
+#saved{font-size:var(--fs-sm);margin-top:6px}
+
+/* Result panels */
+.slab{border-top:4px solid var(--main)}
+.slab>b,#svc>b,.parts>b{display:block;font-size:var(--fs-sm);font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
+.slab .big{font-size:clamp(34px,5vw,44px);font-weight:700;line-height:1.1;letter-spacing:-.02em;margin:6px 0 16px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.slab button{margin-top:20px;width:100%}
+.note{font-size:var(--fs-sm);margin-top:10px;color:var(--dim)}.note:empty{display:none}
+.bill{margin:0}.bill div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:var(--fs-btn)}
+.bill dt{display:flex;gap:6px;align-items:center;color:var(--dim)}.bill dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+#bill div:last-child{border-top:2px solid var(--ink)}#bill div:last-child dt{color:var(--ink);font-weight:700}#bill div:last-child dd{font-weight:700}
+.bar{height:10px;border-radius:999px;background:var(--line);margin:10px 0 16px;overflow:hidden}.bar i{display:block;height:100%;border-radius:inherit;background:var(--main)}
+#i-list div:nth-child(2) dt,#i-list div:nth-child(3) dt{color:var(--ink);font-weight:600}
+#i-list div:nth-child(2) dt::before,#i-list div:nth-child(3) dt::before{content:"";width:16px;height:16px;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+#i-list div:nth-child(2) dt::before{--i:var(--i-alert);background:var(--bad)}#i-list div:nth-child(3) dt::before{--i:var(--i-clock);background:var(--warn)}
+
+/* ===== 6. Saved jobs table ===== */
+.tools{margin:16px 0 18px}.tools input{flex:1 1 240px;width:auto}.tools select{flex:0 1 180px;width:auto}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-sm)}
+table{width:100%;border-collapse:collapse;font-size:var(--fs-btn);font-variant-numeric:tabular-nums}
+th{text-align:left;background:var(--soft);white-space:nowrap;font-size:var(--fs-sm);font-weight:600;color:var(--dim)}
+td{overflow-wrap:anywhere}
+th[aria-sort]{color:var(--ink)}
+th,td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+td{transition:background-color var(--speed)}
+td:first-child{font-weight:600;white-space:nowrap}
+tr.on td{background:var(--tint)}
+tr.on td:first-child::after{content:"Editing";margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--main);color:#fff;font-size:12px;font-weight:600}
+th button{min-height:32px;padding:4px 8px;margin:-4px -8px;border:0;border-radius:6px;background:none;color:inherit;font:inherit;text-transform:inherit;letter-spacing:inherit;gap:4px;white-space:nowrap}
+th button span{font-size:11px}th[aria-sort] button span{color:var(--link)}
+th button span:empty::before{content:"";display:block;width:12px;height:14px;background:currentColor;-webkit-mask:var(--i-sort) center/contain no-repeat;mask:var(--i-sort) center/contain no-repeat}
+.act{display:flex;flex-wrap:wrap;gap:6px}.act button{min-height:40px;padding:0 12px;font-size:var(--fs-sm)}.act button::before{width:16px;height:16px}
+@media(min-width:761px){
+ /* Desktop: icon-only Edit and Delete (with a tooltip and a screen-reader name), and short values on one line */
+ .act{flex-wrap:nowrap}.act button{width:40px;padding:0;font-size:0;gap:0}.act button::before{width:18px;height:18px}
+ td:nth-child(3),td:nth-child(8),td:nth-child(9){white-space:nowrap}
+ th,td{padding-inline:10px}
+}
+/* Status labels: colour plus the status word */
+td select[data-s]{width:auto;min-width:126px;min-height:40px;padding:4px 10px;border-radius:999px;font-size:var(--fs-sm);font-weight:600}
+td select[data-s] option{color:var(--ink);background:var(--card);font-weight:400}
+select[data-s="Waiting"]{color:var(--warn);background:var(--warn-bg);border-color:var(--warn)}
+select[data-s="In progress"]{color:var(--link);background:var(--tint);border-color:var(--link)}
+select[data-s="Ready"]{color:var(--ok);background:var(--ok-bg);border-color:var(--ok)}
+select[data-s="Delivered"]{color:var(--dim);background:var(--soft);border-color:var(--btn-line)}
+.empty{border:1.5px dashed var(--btn-line);border-radius:var(--radius);padding:40px 20px;text-align:center;color:var(--dim)}.empty h3{color:var(--ink)}.empty p{margin:6px 0 16px}
+@media(max-width:760px){
+ .scroll{border:0;border-radius:0}
+ .stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--line)}
+ .stack td{display:grid;grid-template-columns:7em minmax(0,1fr);border:0;padding:4px 0;align-items:center;overflow-wrap:anywhere}
+ .stack td::before{content:attr(data-l);color:var(--dim);font-size:var(--fs-sm);font-weight:500}
+ .stack tr.on td:first-child{grid-template-columns:7em auto 1fr}.stack tr.on td:first-child::after{justify-self:start}
+ /* On phones the headings become a row of sort buttons */
+ .stack thead{display:block}.stack thead tr{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 14px}
+ .stack thead tr::before{content:"Sort by";width:100%;color:var(--dim);font-size:var(--fs-sm)}
+ .stack th{padding:0;border:0;background:none;text-transform:none;letter-spacing:0;font-size:var(--fs-sm)}.stack th:last-child{display:none}
+ .stack th button{min-height:40px;margin:0;padding:0 12px;border:1px solid var(--btn-line);border-radius:999px}
+ .stack th[aria-sort] button{border-color:var(--link);color:var(--link);background:var(--tint)}
+}
+
+/* ===== 6b. Job workflow: the Working on bar, progress steps, parts list and job details box ===== */
+#workbar{margin-bottom:var(--gap);border-left:4px solid var(--main)}
+.wb-top{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-end;justify-content:space-between}
+.wb-k{font-size:var(--fs-xs);font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+.wb-title{font-size:var(--fs-h3);font-weight:700;margin-top:2px;overflow-wrap:anywhere}
+.wb-sub{font-size:var(--fs-sm);color:var(--dim);overflow-wrap:anywhere}
+.wb-pick{flex:0 1 380px;width:100%}
+.wb-foot{margin-top:16px}
+.steps{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.steps button{width:100%;min-height:56px;justify-content:flex-start;gap:10px;padding:8px 12px;text-align:left;font-weight:400}
+.steps button::before{content:"";flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--edge)}
+.steps .done::before{border:0;border-radius:0;background:var(--ok);-webkit-mask:var(--i-check-c) center/contain no-repeat;mask:var(--i-check-c) center/contain no-repeat}
+.steps b{display:block;font-size:var(--fs-sm);font-weight:600;line-height:1.3}
+.steps small{display:block;font-size:var(--fs-xs);color:var(--dim)}
+.steps .done small{color:var(--ok);font-weight:600}
+.steps [aria-current]{border-color:var(--link);box-shadow:inset 0 0 0 1px var(--link)}
+.jobnext{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.jobnext button{width:100%;margin-top:12px}
+.parts{background:var(--tint);border-radius:var(--r-sm);padding:12px 16px;margin-bottom:20px}
+.parts p{font-size:var(--fs-sm);color:var(--dim);margin-top:4px}
+.parts .bill div:first-child{border-top:0}
+.mk::before{content:"";width:16px;height:16px;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.mk{color:var(--ink)!important;font-weight:600}.mk-now::before{--i:var(--i-alert);background:var(--bad)}.mk-soon::before{--i:var(--i-clock);background:var(--warn)}
+#details{width:min(560px,calc(100vw - 32px))}
+#details .bill{margin-top:12px}#details .bill dd{text-align:right;overflow-wrap:anywhere}
+#details .steps{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:22px}
+
+/* ===== 7. Inspection ===== */
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:14px 0;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}
+#checks fieldset:first-child{border-top:0;padding-top:0}
+legend{float:left;font-weight:600;flex:1 1 170px;padding:0}legend small{display:block;font-weight:400;font-size:var(--fs-xs);color:var(--dim)}
+.seg{display:flex}
+.seg label{position:relative;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--edge);margin-left:-1px;background:var(--card);font-size:var(--fs-btn);cursor:pointer;transition:background-color var(--speed),border-color var(--speed),color var(--speed)}
+.seg label:first-child{margin-left:0;border-radius:8px 0 0 8px}.seg label:last-child{border-radius:0 8px 8px 0}
+.seg label::before{content:"";flex:none;width:16px;height:16px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.seg label:nth-child(1){--i:var(--i-ok)}.seg label:nth-child(2){--i:var(--i-clock)}.seg label:nth-child(3){--i:var(--i-alert)}
+.seg input{position:absolute;opacity:0;inset:0;min-height:0;margin:0;cursor:pointer}
+.seg label:has(:checked){color:var(--on-mark);font-weight:600;z-index:1}
+.seg label:nth-child(1):has(:checked){background:var(--ok);border-color:var(--ok)}
+.seg label:nth-child(2):has(:checked){background:var(--warn);border-color:var(--warn)}
+.seg label:nth-child(3):has(:checked){background:var(--bad);border-color:var(--bad)}
+.seg label:has(:focus-visible){outline:3px solid var(--focus);outline-offset:2px;z-index:2}
+#i-reset{margin-top:16px}
+
+/* ===== 8. Backup, message box and toast ===== */
+.backup .row{margin-bottom:10px}
+#b-msg{display:flex;gap:6px;align-items:center;font-size:var(--fs-sm)}#b-msg.bad{color:var(--bad);font-weight:600}
+dialog{border:1px solid var(--line);border-radius:12px;padding:24px;width:min(440px,calc(100vw - 32px));background:var(--card);color:var(--ink);box-shadow:0 20px 50px #0F172A40}
+dialog::backdrop{background:rgb(15 23 42/.6)}dialog p{margin:10px 0 22px;color:var(--dim)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--toast-bg);color:var(--toast-ink);border-radius:var(--radius);box-shadow:0 10px 30px #0F172A4D;padding:8px 8px 8px 18px;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 32px);z-index:9}
+#toast button{min-height:40px;border:0;background:none;color:var(--toast-link)}
+
+/* ===== 9. Hover: only on devices with a mouse. Small changes only, so nothing moves. ===== */
+@media (hover:hover){
+ button:not(:disabled):hover{background:var(--tint);border-color:var(--link);color:var(--link)}
+ button.main:not(:disabled):hover,[data-a=sample]:hover{background:var(--main-hover);border-color:var(--main-hover);color:#fff}
+ [data-a=del]:hover,#wipe:hover{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+ button.fill-danger:hover{background:var(--bad-press);border-color:var(--bad-press);color:#fff}
+ button[role=tab]:not([aria-selected=true]):hover{background:var(--soft);color:var(--ink);box-shadow:inset 0 -3px 0 var(--btn-line)}
+ th button:not(:disabled):hover{background:var(--tint);color:var(--link)}
+ tbody tr:hover td{background:var(--row-hover)}tbody tr.on:hover td{background:var(--tint)}
+ input:hover,select:hover{border-color:var(--ink)}
+ td select[data-s]:hover{border-color:currentColor;box-shadow:0 0 0 1px currentColor}
+ .seg label:not(:has(:checked)):hover{background:var(--tint);border-color:var(--link);color:var(--link);z-index:1}
+ .seg label:has(:checked):hover{box-shadow:0 0 0 2px var(--card),0 0 0 3px currentColor}
+ #toast button:hover{background:rgb(148 163 184/.2);color:var(--toast-link)}
+}
+/* Pressed: a deeper colour and a small inner shadow. After hover, so it wins. */
+button:not(:disabled):active{background:var(--tint-press);border-color:var(--link);color:var(--link);box-shadow:inset 0 2px 3px #0F172A26}
+button.main:not(:disabled):active,[data-a=sample]:active{background:var(--main-press);border-color:var(--main-press);color:#fff}
+[data-a=del]:active,#wipe:active{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+button.fill-danger:active{background:var(--bad-press);border-color:var(--bad-press);color:#fff}
+[role=tab]:not(:disabled):active{background:var(--tint-press);color:var(--link);box-shadow:inset 0 -3px 0 var(--link)}
+.seg label:active{box-shadow:inset 0 2px 3px #0F172A33}
+#toast button:active{background:rgb(148 163 184/.35);color:var(--toast-link);box-shadow:none}
+
+/* ===== 10. Phone and tablet ===== */
+@media(max-width:860px){.split{grid-template-columns:minmax(0,1fr)}.jobs-split aside{order:-1}}
+@media(max-width:480px){:root{--pad:18px}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.fields{grid-template-columns:minmax(0,1fr)}.nums{width:100%}.nums div{flex:1;min-width:0}
+ .tools input,.tools select{flex:1 1 100%}.tools button{flex:1 1 0;padding-inline:10px}}
+
+/* ===== 11. Splash screen: CSS hides it after 1.2 s by itself, so it can never get stuck ===== */
+#splash{position:fixed;inset:0;z-index:100;display:grid;place-content:center;justify-items:center;gap:16px;padding:24px;text-align:center;background:var(--bg);color:var(--ink);animation:splash-out .4s ease 1.2s forwards}
+#splash.gone{animation:splash-skip .2s ease forwards}
+#splash .logo{width:72px;height:72px;padding:16px;border-radius:18px}
+#splash-name{font-size:24px;font-weight:700;overflow-wrap:anywhere;max-width:90vw}
+.load{width:200px;height:4px;border-radius:999px;background:var(--line);overflow:hidden}
+.load i{display:block;height:100%;background:var(--main);transform-origin:left;animation:load 1.2s ease-out both}
+@keyframes load{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes splash-out{to{opacity:0;visibility:hidden}}
+@keyframes splash-skip{to{opacity:0;visibility:hidden}}
+
+/* ===== 12. Reduced motion: no animations. The splash still goes after 1.2 s, just without the fade. ===== */
+@media (prefers-reduced-motion:reduce){
+ :not(#splash),::before,::after{animation:none!important;transition:none!important}
+ #splash,#splash.gone{animation-duration:0s!important}
+}
+</style>
+</head>
+<body>
+
+<div id="splash" aria-hidden="true">
+  <svg class="logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16v-3.5l2-5A2 2 0 0 1 6.9 6h10.2A2 2 0 0 1 19 7.5l2 5V16a1 1 0 0 1-1 1h-1M5 17H4a1 1 0 0 1-1-1M9 17h6M3 12h18"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+  <p id="splash-name">Workshop job desk</p>
+  <div class="load"><i></i></div>
+</div>
+<script>
+// Splash: shown once per browser session (sessionStorage). A click or key skips it.
+{const s=document.getElementById('splash');try{
+ if(sessionStorage.getItem('workshop-splash'))s.hidden=true;
+ else{sessionStorage.setItem('workshop-splash','1');
+  const name=JSON.parse(localStorage.getItem('workshop-desk-v1'))?.set?.name;
+  if(typeof name==='string'&&name.trim())document.getElementById('splash-name').textContent=name.trim();
+  const skip=()=>s.classList.add('gone'),done=e=>{if(e.target!==s)return;s.hidden=true;removeEventListener('pointerdown',skip);removeEventListener('keydown',skip)};
+  addEventListener('pointerdown',skip);addEventListener('keydown',skip);s.addEventListener('animationend',done)}
+}catch{}}
+</script>
+
+<header class="band"><div class="row">
+  <div class="brand">
+    <svg class="logo" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16v-3.5l2-5A2 2 0 0 1 6.9 6h10.2A2 2 0 0 1 19 7.5l2 5V16a1 1 0 0 1-1 1h-1M5 17H4a1 1 0 0 1-1-1M9 17h6M3 12h18"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+    <div><h1 id="title">Workshop job desk</h1><p id="sub">Job entry, bills, service dates and inspections</p></div>
+  </div>
+  <dl class="nums" id="nums"></dl>
+</div></header>
+<nav class="band"><div class="tabwrap"><div role="tablist" aria-label="Workshop sections" id="tabs"></div></div></nav>
+
+<main class="band">
+<p id="nostore" class="notice" role="alert" hidden>This browser is blocking storage, so entries will be lost on refresh. Turn off private mode or allow site data.</p>
+
+<!-- The Working on bar: shown on Inspection, Cost estimate and Service due. It is not a field of those tabs. -->
+<div id="workbar" class="card" hidden>
+  <div class="wb-top">
+    <div><p class="wb-k">Working on</p><p class="wb-title" id="wb-title"></p><p class="wb-sub" id="wb-sub"></p></div>
+    <div class="f wb-pick"><label for="sel-job">Change job</label><select id="sel-job"></select></div>
+  </div>
+  <ol class="steps" id="wb-steps" aria-label="Progress of this job"></ol>
+  <div class="row wb-foot"><button type="button" class="main" id="wb-next"></button></div>
+</div>
+
+<section id="p-jobs" role="tabpanel" aria-labelledby="t-jobs">
+  <div class="split jobs-split">
+    <form id="jobform" class="card" novalidate>
+      <div class="head"><h2 id="formhead">Add a job</h2></div>
+      <div class="fields" id="f-draft"></div>
+      <div class="row actions"><button class="main" id="save">Add to table</button><button type="button" id="cancel">Clear form</button></div>
+    </form>
+    <aside class="card">
+      <div class="plate"><span>Registration</span><output id="plate">ABC 123</output></div>
+      <p class="next" id="next"></p>
+      <p class="dim" id="saved"></p>
+      <div class="jobnext" id="jobnext" hidden><p class="wb-k">Working on</p><p class="wb-title" id="jn-title"></p><button type="button" class="main" id="jn-go"></button></div>
+    </aside>
+  </div>
+  <div class="card records">
+    <h2>Saved jobs</h2>
+    <div class="row tools" id="tools">
+      <input id="q" type="search" placeholder="Search name, phone, plate or car" aria-label="Search jobs">
+      <select id="flt" aria-label="Filter by status"></select>
+      <button type="button" id="csv">Copy as CSV</button>
+      <button type="button" id="wipe">Delete all</button>
+    </div>
+    <div id="table"></div>
+  </div>
+</section>
+
+<section id="p-inspect" role="tabpanel" aria-labelledby="t-inspect" hidden>
+  <div class="split">
+    <div class="card"><div class="head"><h2>Check the car</h2><p>Mark all eight points. The score counts only the points you have checked.</p></div><div id="checks"></div><button type="button" id="i-reset">Start a new check</button></div>
+    <aside class="card slab"><b>Condition score</b><p class="big" id="i-score"></p><div id="i-list"></div><button type="button" id="i-copy">Copy report</button></aside>
+  </div>
+</section>
+
+<section id="p-estimate" role="tabpanel" aria-labelledby="t-estimate" hidden>
+  <div class="split">
+    <div class="card"><div class="head"><h2>Work out the bill</h2><p>Change any number and the bill updates. Save the total to the job in the Working on bar, and it goes into the table.</p></div><div class="parts" id="e-parts" hidden></div><div class="fields" id="f-est"></div></div>
+    <aside class="card slab"><b>Total bill</b><p class="big" id="e-total"></p><dl class="bill" id="bill"></dl><button type="button" class="main" id="e-save">Save total to job</button><p class="note" id="e-note"></p></aside>
+  </div>
+</section>
+
+<section id="p-service" role="tabpanel" aria-labelledby="t-service" hidden>
+  <div class="split">
+    <div class="card"><div class="head"><h2>Find the next service date</h2><p>Service is due at the distance limit or the time limit, whichever comes first.</p></div><div class="fields" id="f-svc"></div></div>
+    <aside class="card slab"><div id="svc"></div><button type="button" class="main" id="s-save">Save next service to job</button><p class="note" id="s-note"></p></aside>
+  </div>
+</section>
+
+<section id="p-settings" role="tabpanel" aria-labelledby="t-settings" hidden>
+  <div class="cards">
+    <div class="card"><div class="head"><h2>Workshop settings</h2><p>These save as you type and are used in the other tabs.</p></div><div class="fields" id="f-set"></div></div>
+    <div class="card backup">
+      <div class="head"><h2>Backup</h2><p>Your data is kept only in this browser. Download a backup file to keep it safe, or to move it to another computer.</p></div>
+      <div class="row"><button type="button" id="b-down">Download backup</button><button type="button" id="b-up">Restore backup</button><input type="file" id="b-file" accept=".json,application/json" hidden></div>
+      <p id="b-msg" role="status"></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<div id="toast" role="status" hidden><span></span><button type="button">Undo</button></div>
+
+<dialog id="ask" aria-labelledby="ask-h" aria-describedby="ask-p"><h3 id="ask-h"></h3><p id="ask-p"></p><div class="row"><button type="button" class="main" id="ask-ok"></button><button type="button" id="ask-no" autofocus>Cancel</button></div></dialog>
+
+<dialog id="details" aria-labelledby="d-h"><p class="wb-k">Job details</p><h3 id="d-h"></h3><dl class="bill" id="d-list"></dl><ol class="steps" id="d-steps" aria-label="Progress of this job"></ol><div class="row"><button type="button" class="main" id="d-go">Work on this job</button><button type="button" id="d-no" autofocus>Close</button></div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i), KEY='workshop-desk-v1';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=v=>Math.max(0,+v||0);
+const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const day=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const nice=s=>s?day(s).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
+const money=n=>S.set.currency+' '+Math.round(n).toLocaleString('en-US');
+const jobNo=j=>S.set.prefix+j.no;
+
+// Tabs in the order of the work: Job entry, Inspection, Cost estimate, Service due, then Settings
+const TABS={jobs:'Job entry',inspect:'Inspection',estimate:'Cost estimate',service:'Service due',settings:'Settings'};
+const JOB_TABS=['inspect','estimate','service']; // these three show the Working on bar
+// The 4 progress steps of a job: [tab it opens, name]
+const STEPS=[['jobs','Job added'],['inspect','Inspected'],['estimate','Estimated'],['service','Service date set']];
+const STATUS=['Waiting','In progress','Ready','Delivered'];
+const SERVICES=['Oil change','Full service','Brake work','Engine repair','AC repair','Electrical','Denting and painting','Wheel alignment'];
+const OIL={'Mineral':5000,'Semi-synthetic':7500,'Full synthetic':10000};
+const CHECKS=[['oil','Engine oil','Level and colour'],['brakes','Brakes','Pads, discs and fluid'],['tyres','Tyres','Tread and air pressure'],['battery','Battery','Charge and terminals'],['coolant','Coolant','Level and leaks'],['lights','Lights','Head, brake and indicators'],['susp','Suspension','Shocks and bushes'],['ac','Air conditioning','Cooling and airflow']];
+const MARKS=['Good','Soon','Now'];
+const BLANK={customer:'',phone:'',reg:'',vehicle:'',service:'',mechanic:'',due:'',cost:''};
+
+// Each list below is one tab's fields: [key, label, type, hint or options]
+const FIELDS={
+ draft:[['customer','Customer name','text',''],['phone','Phone','tel',''],['reg','Registration number','text',''],['vehicle','Car make and model','text',''],['service','Service needed','select',()=>['',...SERVICES]],['mechanic','Mechanic','select',()=>['',...mechs()]],['due','Ready by','date',''],['cost','Estimated cost','number','']],
+ est:[['hours','Labour hours','number',''],['rate','Labour rate per hour','number','Starts from the rate in Settings'],['parts','Parts','number',''],['fluids','Oil and fluids','number',''],['outside','Outside work','number','Lathe, paint shop, towing'],['discount','Discount %','number',''],['advance','Advance paid','number','']],
+ svc:[['last','Last service date','date',''],['lastKm','Meter reading at last service (km)','number',''],['nowKm','Meter reading today (km)','number',''],['daily','Average km per day','number',''],['oil','Engine oil type','select',()=>Object.keys(OIL).map(k=>[k,k+' ('+OIL[k].toLocaleString('en-US')+' km)'])],['use','Driving conditions','select',()=>[['Normal','Normal'],['Heavy','Heavy traffic or dust (25% sooner)']]],['months','Time limit (months)','number',''],['remind','Remind how many days before','number','']],
+ set:[['name','Workshop name','text',''],['phone','Workshop phone','tel','Added to the copied inspection report'],['currency','Currency','text',''],['prefix','Job number prefix','text',''],['rate','Labour rate per hour','number','Also updates Cost estimate'],['tax','Sales tax %','number','Added to every bill'],['capacity','Cars per day','number','Job entry warns you when a day is full'],['mechanics','Mechanics','text','Separate names with commas']]
+};
+
+// est, svc and chk below are the simple calculators, used when no job is selected.
+// sel is the selected job. linked holds each job's own estimate, service details and inspection.
+const fresh=()=>({tab:'jobs',seq:0,jobs:[],draft:{...BLANK},editing:'',stash:null,sel:'',linked:{},
+ est:{job:'',hours:3,rate:1500,parts:8500,fluids:4200,outside:0,discount:5,advance:5000},
+ svc:{last:iso(plus(new Date(),-75)),lastKm:42000,nowKm:44600,daily:35,oil:'Mineral',use:'Normal',months:6,remind:7},
+ chk:{},set:{name:'Workshop job desk',phone:'',currency:'Rs',prefix:'JC-',rate:1500,tax:0,capacity:6,mechanics:'Ali, Bilal, Hamza, Usman'}});
+
+// Storage: everything lives in one object, saved to localStorage on every change
+let S, stored=true;
+// merge() puts saved data (from storage or a backup file) over the defaults.
+// It takes only known fields, as text, so one damaged value cannot break the page.
+const copyKnown=(def,src)=>{const r={...def};if(src&&typeof src==='object')for(const f in def)if(src[f]!=null&&typeof src[f]!=='object')r[f]=String(src[f]);return r};
+const isDay=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s);
+const marksOf=c=>{const r={};for(const [k] of CHECKS)if(MARKS.includes(c?.[k]))r[k]=c[k];return r};
+// A new job's own data: an empty estimate (no prices are guessed), service from its Ready by date, no inspection yet
+const newLink=j=>({est:{hours:'',rate:String(S.set.rate),parts:'',fluids:'',outside:'',discount:'',advance:''},
+ svc:{last:isDay(j.due)?j.due:'',lastKm:'',nowKm:'',daily:'',oil:'Mineral',use:'Normal',months:'6',remind:'7'},
+ chk:{},billed:null,next:''}); // billed: the total saved to the job. next: the saved next service date.
+const merge=o=>{S=fresh();if(!o||typeof o!=='object')return;
+ for(const k of ['draft','est','svc','set'])S[k]=copyKnown(S[k],o[k]);
+ S.stash=o.stash&&typeof o.stash==='object'?copyKnown(BLANK,o.stash):null;
+ if(!OIL[S.svc.oil])S.svc.oil='Mineral';
+ S.chk=marksOf(o.chk);
+ if(Array.isArray(o.jobs))S.jobs=o.jobs;
+ // Every job gets its own linked data. Older saves have none: the old estimate goes to the job it was picked for.
+ const L=o.linked&&typeof o.linked==='object'?o.linked:null;
+ for(const j of S.jobs){if(!j||typeof j!=='object')continue;const d=newLink(j),l=L?.[j.id];
+  if(l&&typeof l==='object'){S.linked[j.id]={est:copyKnown(d.est,l.est),svc:copyKnown(d.svc,l.svc),chk:marksOf(l.chk),billed:typeof l.billed==='number'&&l.billed>=0?Math.round(l.billed):null,next:isDay(l.next)?l.next:''};if(!OIL[S.linked[j.id].svc.oil])S.linked[j.id].svc.oil='Mineral'}
+  else{if(!L&&j.id===o.est?.job)d.est=copyKnown(d.est,o.est);S.linked[j.id]=d}}
+ const sel=L?o.sel:o.est?.job; if(typeof sel==='string'&&S.linked[sel])S.sel=sel;
+ if(typeof o.tab==='string')S.tab=o.tab;
+ if(typeof o.editing==='string')S.editing=o.editing;
+ // The counter is never below the highest job number, so a number is never used twice
+ S.seq=Math.max(num(o.seq),...S.jobs.map(j=>num(j.no)))};
+const load=()=>{let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch{}merge(o)};
+const save=()=>{S.est.job=S.sel; // est.job is kept for older versions of this page
+ try{localStorage.setItem(KEY,JSON.stringify(S));stored=true}catch{stored=false}$('nostore').hidden=stored};
+const mechs=()=>S.set.mechanics.split(',').map(x=>x.trim()).filter(Boolean);
+// The selected job, and its own data. box(g) is what the Inspection, Cost estimate and Service due boxes show:
+// the selected job's own data, or the simple calculator when no job is selected.
+const selJob=()=>S.jobs.find(j=>j.id===S.sel);
+const link=()=>S.sel?S.linked[S.sel]:null;
+const box=g=>(['est','svc','chk'].includes(g)&&link()||S)[g];
+
+const options=(list,cur)=>{const o=list.map(x=>Array.isArray(x)?x:[x,x||'Choose one']);if(cur&&!o.some(x=>x[0]===cur))o.push([cur,cur]);return o.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('')};
+const build=g=>{$('f-'+g).innerHTML=FIELDS[g].map(([k,l,t,h])=>{const id=g+'-'+k;return `<div class="f"><label for="${id}">${l}</label>${t==='select'?`<select id="${id}" aria-describedby="${id}-h"></select>`:`<input id="${id}" type="${t}" aria-describedby="${id}-h" autocomplete="off"${t==='number'?' min="0" step="any" inputmode="decimal"':''}>`}<small id="${id}-h">${typeof h==='string'?h:''}</small></div>`}).join('')};
+const fill=g=>FIELDS[g].forEach(([k,,t,h])=>{const e=$(g+'-'+k),v=String(box(g)[k]??'');if(t==='select')e.innerHTML=options(h(),v);if(e.value!==v)e.value=v});
+
+let toastT, undoFn;
+const toast=(msg,undo)=>{$('toast').hidden=false;$('toast').firstChild.textContent=msg;undoFn=undo;$('toast').lastChild.hidden=!undo;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,undo?8000:3000)};
+const copy=async(t,msg)=>{try{await navigator.clipboard.writeText(t);toast(msg)}catch{toast('Copying was blocked by the browser')}};
+
+const mark=(k,msg,bad)=>{const e=$('draft-'+k);e.closest('.f').classList.toggle('bad',!!bad);e.setAttribute('aria-invalid',!!bad);$('draft-'+k+'-h').textContent=msg||''};
+const slots=()=>{const d=S.draft.due;if(!d)return mark('due','');const n=S.jobs.filter(j=>j.due===d&&j.id!==S.editing&&j.status!=='Delivered').length,c=num(S.set.capacity);mark('due',n>=c?`This day is full: ${n} of ${c} cars booked`:`${n} of ${c} cars booked for this day`)};
+
+// Table columns: [job field, heading]. Click a heading to sort by it.
+const COLS=[['no','Job'],['customer','Customer'],['phone','Phone'],['reg','Plate'],['vehicle','Car'],['service','Service'],['mechanic','Mechanic'],['due','Ready by'],['cost','Cost'],['status','Status']];
+let sortBy='',sortDir=1; // View only: never saved, and never changes S.jobs or the job numbers
+const sortVal=(j,k)=>k==='no'||k==='cost'?num(j[k]):k==='due'?+day(j.due):k==='status'?STATUS.indexOf(j.status):String(j[k]).toLowerCase();
+const byCol=(a,b)=>{const x=sortVal(a,sortBy),y=sortVal(b,sortBy);return((typeof x==='number'?x-y:x.localeCompare(y,undefined,{numeric:true}))||a.no-b.no)*sortDir};
+// The rows to show: filtered by search and status, then sorted. filter() makes a new list, so S.jobs keeps its order.
+function shown(){const q=$('q').value.trim().toLowerCase(),f=$('flt').value,list=S.jobs.filter(j=>(!f||j.status===f)&&(!q||[jobNo(j),j.customer,j.phone,j.reg,j.vehicle,j.service,j.mechanic].join(' ').toLowerCase().includes(q)));return sortBy?list.sort(byCol):list}
+const heads=()=>COLS.map(([k,h])=>{const on=k===sortBy;return `<th${on?` aria-sort="${sortDir>0?'ascending':'descending'}"`:''}><button type="button" data-sort="${k}">${h}<span aria-hidden="true">${on?(sortDir>0?'▲':'▼'):''}</span></button></th>`}).join('')+'<th>Actions</th>';
+function drawTable(){
+ const has=S.jobs.length, rows=shown(); $('tools').hidden=!has;
+ $('table').innerHTML=!has?'<div class="empty"><h3>No jobs yet</h3><p>Fill in the form above. Your first entry becomes row 1.</p><button type="button" data-a="sample">Add 4 sample jobs</button></div>'
+ :!rows.length?'<div class="empty"><h3>No job matches</h3><p>Try another search or status.</p></div>'
+ :'<div class="scroll"><table class="stack"><thead><tr>'+heads()+'</tr></thead><tbody>'+rows.map(j=>`<tr class="${j.id===S.editing?'on':''}">`+[['Job',esc(jobNo(j))],['Customer',esc(j.customer)],['Phone',esc(j.phone)],['Plate',esc(j.reg)],['Car',esc(j.vehicle)],['Service',esc(j.service)],['Mechanic',esc(j.mechanic)],['Ready by',nice(j.due)],['Cost',esc(money(j.cost))],['Status',`<select id="st-${esc(j.id)}" data-st="${esc(j.id)}" data-s="${esc(j.status)}" aria-label="Status of ${esc(jobNo(j))}">${STATUS.map(s=>`<option${s===j.status?' selected':''}>${s}</option>`).join('')}</select>`],['Actions',`<span class="act"><button type="button" data-a="open" data-id="${esc(j.id)}" aria-label="Open ${esc(jobNo(j))}" title="Open ${esc(jobNo(j))}">Open</button><button type="button" data-a="edit" data-id="${esc(j.id)}" aria-label="Edit ${esc(jobNo(j))}" title="Edit ${esc(jobNo(j))}">Edit</button><button type="button" data-a="del" data-id="${esc(j.id)}" aria-label="Delete ${esc(jobNo(j))}" title="Delete ${esc(jobNo(j))}">Delete</button></span>`]].map(([l,c])=>`<td data-l="${l}">${c}</td>`).join('')+'</tr>').join('')+'</tbody></table></div>';
+}
+function drawJobs(){
+ const n=S.jobs.length,ed=S.jobs.find(j=>j.id===S.editing);
+ $('formhead').textContent=ed?'Edit '+jobNo(ed):'Add a job'; $('save').textContent=ed?'Save changes':'Add to table'; $('cancel').textContent=ed?'Cancel edit':'Clear form';
+ $('plate').textContent=S.draft.reg.trim()||'ABC 123';
+ $('next').textContent=ed?'Editing '+jobNo(ed):'Next entry: '+S.set.prefix+(S.seq+1);
+ $('saved').textContent=stored?`${n} ${n===1?'job':'jobs'} saved in this browser. Refresh the page and they stay, along with anything half typed in the form.`:'Entries are not being saved.';
+ const open=S.jobs.filter(j=>j.status!=='Delivered');
+ $('nums').innerHTML=[['Open jobs',open.length],['Ready',S.jobs.filter(j=>j.status==='Ready').length],['Late',open.filter(j=>j.status!=='Ready'&&j.due<iso(new Date())).length]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+ $('title').textContent=S.set.name.trim()||'Workshop job desk';
+ const j=selJob(),nx=j&&nextOf(j); $('jobnext').hidden=!j;
+ if(j){$('jn-title').textContent=jobNo(j)+', '+j.customer;$('jn-go').hidden=!nx;if(nx){$('jn-go').textContent=nx[1];$('jn-go').dataset.next=nx[0]}}
+ drawTable();
+}
+// ----- Job workflow -----
+// Which of the 4 steps are done: job added, all 8 points inspected, total saved, next service saved
+const stepsDone=id=>{const l=S.linked[id];return [true,!!l&&CHECKS.every(c=>l.chk[c[0]]),l?.billed!=null,!!l?.next]};
+// The next thing to do for a job: [action, button text], or null when everything is done
+const NEXT=[,['inspect','Start inspection'],['estimate','Make estimate'],['service','Set next service']];
+const nextOf=j=>{const d=stepsDone(j.id),i=d.indexOf(false);return i>0?NEXT[i]:j.status!=='Delivered'?['deliver','Mark delivered']:null};
+const stepsHtml=(j,here)=>{const d=stepsDone(j.id),n=Object.keys(S.linked[j.id]?.chk||{}).length;
+ return STEPS.map(([t,l],i)=>{const st=d[i]?'Done':i===1&&n?n+' of 8 checked':'To do';
+  return `<li><button type="button" data-go="${t}"${d[i]?' class="done"':''}${t===here?' aria-current="step"':''} aria-label="${l}: ${st}. Open ${TABS[t]}"><span><b>${l}</b><small>${st}</small></span></button></li>`}).join('')};
+// Money still to collect: the saved total minus the advance. null when no total is saved yet.
+const balance=j=>{const l=S.linked[j.id];return l?.billed==null?null:l.billed-num(l.est.advance)};
+const pickJob=id=>{S.sel=S.linked[id]&&S.jobs.some(j=>j.id===id)?id:'';commit()};
+function drawBar(){
+ const j=selJob(),nx=j?nextOf(j):['new','Add a new job'];
+ $('sel-job').innerHTML=options([['','No job (simple calculator)'],...S.jobs.map(x=>[x.id,`${jobNo(x)} · ${x.customer} · ${x.reg}`])]);$('sel-job').value=S.sel;
+ $('wb-title').textContent=j?jobNo(j)+', '+j.customer:'Select a job or add a new one';
+ $('wb-sub').textContent=j?j.vehicle+' · '+j.reg:'With no job selected, these tabs work as simple calculators. Nothing is saved to a job.';
+ $('wb-steps').hidden=!j; if(j){$('wb-steps').dataset.job=j.id;$('wb-steps').innerHTML=stepsHtml(j,S.tab)}
+ $('wb-next').hidden=!nx; if(nx){$('wb-next').textContent=nx[1];$('wb-next').dataset.next=nx[0]}
+}
+// Warn before a car is marked delivered with a part to fix now or money to collect. The user can still go on.
+const warnings=j=>{const l=S.linked[j.id],now=l?pick('Now',l.chk):[],bal=balance(j),w=[];
+ if(now.length)w.push(`${now.join(', ')} ${now.length===1?'is':'are'} marked Fix now.`);
+ if(bal>0)w.push(`${money(bal)} is still to be collected.`);return w};
+const deliver=(j,yes,no)=>{const w=warnings(j);if(!w.length)return yes();ask(`Deliver ${jobNo(j)}?`,w.join(' ')+' You can still mark it delivered.','Mark delivered',yes,no,'ok')};
+const runNext=k=>{const j=selJob();
+ if(k==='new'){go('jobs');$('draft-customer').focus()}
+ else if(k==='deliver'&&j)deliver(j,()=>{j.status='Delivered';commit();toast(jobNo(j)+' marked delivered')});
+ else if(TABS[k])go(k)};
+// The job details box, opened with Open in a table row
+let detailId='';
+function details(j){
+ const l=S.linked[j.id],d=stepsDone(j.id),[n,p]=score(l.chk),bal=balance(j),now=pick('Now',l.chk);detailId=j.id;
+ $('d-h').textContent=jobNo(j)+', '+j.customer;
+ $('d-list').innerHTML=[['Customer',j.customer+', '+j.phone],['Car',j.vehicle+', '+j.reg],['Status',j.status],['Progress',d.filter(Boolean).length+' of 4 steps done'],['Inspection score',n?`${p}% (${n} of 8 checked)`:'Not inspected yet'],...(now.length?[['Fix now',now.join(', ')]]:[]),['Bill',l.billed==null?'No total saved yet':money(l.billed)],['Balance',bal==null?'No total saved yet':bal<0?'Return '+money(-bal)+' to customer':money(bal)],['Next service',l.next?nice(l.next):'Not set yet']].map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('');
+ $('d-steps').dataset.job=j.id;$('d-steps').innerHTML=stepsHtml(j);
+ $('details').showModal();
+}
+let total=0;
+function drawEst(){
+ const e=box('est'),lab=num(e.hours)*num(e.rate),sub=lab+num(e.parts)+num(e.fluids)+num(e.outside),disc=sub*Math.min(100,num(e.discount))/100,tax=(sub-disc)*num(S.set.tax)/100;
+ total=sub-disc+tax; const bal=total-num(e.advance);
+ $('e-total').textContent=money(total);
+ $('bill').innerHTML=[['Labour',lab],['Parts',num(e.parts)],['Oil and fluids',num(e.fluids)],['Outside work',num(e.outside)],['Discount',-disc],[`Tax (${num(S.set.tax)}%)`,tax],['Advance paid',-num(e.advance)],[bal<0?'Return to customer':'Balance to collect',Math.abs(bal)]].map(([a,b])=>`<div><dt>${a}</dt><dd>${esc((b<0?'− ':'')+money(Math.abs(b)))}</dd></div>`).join('');
+ const j=selJob(),l=link(); $('e-save').disabled=!j; $('e-save').textContent=j?'Save total to '+jobNo(j):'Select a job to save the total';
+ $('e-note').textContent=l?.billed!=null?`Saved to ${jobNo(j)}: ${money(l.billed)}`:'';
+ // Parts the inspection marked Fix now or Fix soon. Their prices are not guessed: the user types them into Parts.
+ $('e-parts').hidden=!j; if(!j)return;
+ const now=pick('Now',l.chk),soon=pick('Soon',l.chk),n=Object.keys(l.chk).length;
+ $('e-parts').innerHTML=`<b>From the inspection of ${esc(jobNo(j))}</b>`+(!n?'<p>This job has no inspection yet, so no parts are listed.</p>':!now.length&&!soon.length?'<p>The inspection found no parts to fix.</p>'
+  :`<dl class="bill">${[['now','Fix now',now],['soon','Fix soon',soon]].filter(x=>x[2].length).map(([c,a,b])=>`<div><dt class="mk mk-${c}">${a}</dt><dd>${b.join(', ')}</dd></div>`).join('')}</dl><p>Add their prices to Parts. Prices are not filled in for you.</p>`);
+}
+let nextDue='';
+function drawSvc(){
+ const j=selJob(),saved=link()?.next;
+ $('s-save').textContent=j?'Save next service to '+jobNo(j):'Select a job to save the date';
+ $('s-note').textContent=saved?`Saved for ${jobNo(j)}: ${nice(saved)}`:'';
+ nextDue='';$('s-save').disabled=true;
+ const s=box('svc'),limit=OIL[s.oil]*(s.use==='Heavy'?.75:1),done=num(s.nowKm)-num(s.lastKm);
+ if(!s.last||done<0){$('svc').innerHTML=`<b>Next service</b><p class="big">Check inputs</p><p>${!s.last?'Enter the last service date.':'Today’s meter reading is lower than the reading at the last service.'}</p>`;return}
+ const today=plus(new Date(),0),left=limit-done,l=day(s.last),m=Math.round(num(s.months)),byTime=new Date(l.getFullYear(),l.getMonth()+m+1,0);
+ byTime.setDate(Math.min(l.getDate(),byTime.getDate()));
+ const byKm=left<=0?today:num(s.daily)>0?plus(today,Math.min(36500,Math.floor(left/num(s.daily)))):null;
+ const kmFirst=byKm&&byKm<=byTime,due=kmFirst?byKm:byTime,days=Math.round((due-today)/864e5),pct=Math.min(100,Math.round(done/limit*100)),late=left<=0||days<0;
+ nextDue=iso(late?today:due);$('s-save').disabled=!j;
+ $('svc').innerHTML=`<b>Next service</b><p class="big">${late?'Overdue':days===0?'Today':nice(iso(due))}</p><p>${left>0?Math.round(left).toLocaleString('en-US')+' km left':Math.round(-left).toLocaleString('en-US')+' km over'} of ${limit.toLocaleString('en-US')} km</p><div class="bar"><i style="width:${pct}%"></i></div><dl class="bill">${[['Reached first',kmFirst?'Distance limit':'Time limit'],['Days left',late?0:days],['Time limit date',nice(iso(byTime))],['Send reminder',late?'Now':(r=>r<=today?'Now':nice(iso(r)))(plus(due,-Math.round(num(s.remind))))]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
+}
+const score=(chk=box('chk'))=>{const v=CHECKS.map(c=>chk[c[0]]).filter(Boolean);return [v.length,v.length?Math.round(v.reduce((a,m)=>a+[100,50,0][MARKS.indexOf(m)],0)/v.length):0]};
+const pick=(m,chk=box('chk'))=>CHECKS.filter(c=>chk[c[0]]===m).map(c=>c[1]);
+function drawChk(){
+ const chk=box('chk');document.querySelectorAll('#checks input').forEach(e=>e.checked=chk[e.name.slice(4)]===e.value);
+ const [n,p]=score(); $('i-score').textContent=n?p+'%':'Not started';
+ $('i-list').innerHTML='<dl class="bill">'+[['Checked',n+' of 8'],['Fix now',pick('Now').join(', ')||'None'],['Fix soon',pick('Soon').join(', ')||'None']].map(([a,b])=>`<div><dt>${a}</dt><dd style="text-align:right">${b}</dd></div>`).join('')+'</dl>';
+ $('i-copy').disabled=!n;
+}
+const draw=()=>{if(!selJob())S.sel='';for(const g in FIELDS)fill(g);drawJobs();slots();drawEst();drawSvc();drawChk();drawBar()};
+const commit=()=>{save();draw()};
+
+function show(t,focus){if(!TABS[t])t='jobs';S.tab=t;save();$('workbar').hidden=!JOB_TABS.includes(t);drawBar();for(const k in TABS){const on=k===t,b=$('t-'+k);$('p-'+k).hidden=!on;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;if(on){b.parentNode.scrollLeft=b.offsetLeft-b.parentNode.offsetLeft-40;if(focus)b.focus({preventScroll:true})}}edges()}
+// Show the fade on a side of the tab bar only when more tabs are hidden there
+const edges=()=>{const t=$('tabs'),w=t.parentNode,max=t.scrollWidth-t.clientWidth;w.classList.toggle('l',t.scrollLeft>1);w.classList.toggle('r',t.scrollLeft<max-1)};
+function go(t,focus){show(t,focus);if(location.hash!=='#'+t)location.hash=t;const top=document.querySelector('header').offsetHeight;if(scrollY>top)scrollTo(0,top)}
+
+// Build the page once
+$('tabs').innerHTML=Object.entries(TABS).map(([k,l])=>`<button type="button" role="tab" id="t-${k}" aria-controls="p-${k}">${l}</button>`).join('');
+$('checks').innerHTML=CHECKS.map(([k,l,h])=>`<fieldset><legend>${l}<small>${h}</small></legend><div class="seg">${MARKS.map(m=>`<label><input type="radio" name="chk-${k}" id="chk-${k}-${m}" value="${m}">${m}</label>`).join('')}</div></fieldset>`).join('');
+$('flt').innerHTML='<option value="">All statuses</option>'+STATUS.map(s=>`<option>${s}</option>`).join('');
+load();for(const g in FIELDS)build(g);save();draw();show(location.hash.slice(1)||S.tab);
+
+// Events
+$('tabs').onclick=e=>{const b=e.target.closest('[role=tab]');if(b)go(b.id.slice(2))};
+$('tabs').onkeydown=e=>{const k=Object.keys(TABS),i=k.indexOf(S.tab),n={ArrowRight:(i+1)%k.length,ArrowLeft:(i+k.length-1)%k.length,Home:0,End:k.length-1}[e.key];if(n!==undefined){e.preventDefault();go(k[n],true)}};
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+$('tabs').onscroll=edges;addEventListener('resize',edges);document.fonts?.ready.then(edges);
+addEventListener('storage',e=>{if(e.key===KEY||e.key===null){const t=S.tab;load();S.tab=t;draw()}});
+
+for(const g in FIELDS)$('f-'+g).addEventListener('input',e=>{
+ const k=e.target.id.slice(g.length+1),o=box(g); if(!(k in o))return;
+ if(g==='draft'&&k==='reg'){const p=e.target.selectionStart;e.target.value=e.target.value.toUpperCase();e.target.setSelectionRange(p,p)}
+ o[k]=e.target.value;
+ if(g==='set'&&k==='rate')S.est.rate=box('est').rate=e.target.value;
+ save();
+ if(g==='draft'){mark(k,'');if(k==='due')slots();$('plate').textContent=S.draft.reg.trim()||'ABC 123'}
+ else if(g==='est')drawEst(); else if(g==='svc')drawSvc(); else{fill('draft');fill('est');drawJobs();slots();drawEst();drawSvc();drawBar()}
+});
+$('checks').onchange=e=>{box('chk')[e.target.name.slice(4)]=e.target.value;commit()};
+
+$('jobform').onsubmit=e=>{
+ e.preventDefault(); const d=S.draft,bad={};
+ for(const [k,l] of FIELDS.draft)if(!String(d[k]).trim())bad[k]=k==='service'||k==='mechanic'?'Choose one':k==='due'?'Pick a date':'Enter the '+l.toLowerCase();
+ if(!bad.phone&&d.phone.replace(/\D/g,'').length<7)bad.phone='Enter at least 7 digits';
+ if(!bad.cost&&!(+d.cost>=0))bad.cost='Enter 0 or more';
+ if(!bad.due&&!S.editing&&d.due<iso(new Date()))bad.due='Pick today or a later date';
+ FIELDS.draft.forEach(([k])=>mark(k,bad[k],bad[k])); if(!bad.due)slots();
+ const first=Object.keys(BLANK).find(k=>bad[k]); if(first)return $('draft-'+first).focus();
+ const clean={};for(const k in BLANK)clean[k]=String(d[k]).trim();clean.cost=+d.cost;
+ const ed=S.jobs.find(j=>j.id===S.editing); let msg;
+ if(ed){Object.assign(ed,clean);msg=jobNo(ed)+' updated';S.draft=S.stash||{...BLANK}}
+ else{S.seq++;const j={id:Date.now().toString(36)+S.seq,no:S.seq,status:'Waiting',...clean};S.jobs.push(j);S.linked[j.id]=newLink(j);S.sel=j.id;msg=jobNo(j)+' added to the table';S.draft={...BLANK}} // A new job becomes the job being worked on
+ S.editing='';S.stash=null;$('q').value='';$('flt').value='';commit();toast(msg);$('draft-customer').focus({preventScroll:!ed});
+};
+const clearMarks=()=>FIELDS.draft.forEach(([k])=>mark(k,''));
+$('cancel').onclick=()=>{S.draft=S.editing&&S.stash||{...BLANK};S.editing='';S.stash=null;clearMarks();commit()};
+// Undo: snap() is taken before a change, undoTo() right after it.
+// Undo puts the table, the counter and the jobs' linked data back, but keeps anything typed since the change.
+const snap=()=>JSON.stringify({jobs:S.jobs,seq:S.seq,draft:S.draft,editing:S.editing,sel:S.sel,linked:S.linked});
+const undoTo=b=>{const after={...S.draft},ed=S.editing,aL=JSON.parse(JSON.stringify(S.linked));return()=>{const o=JSON.parse(b);S.jobs=o.jobs;S.seq=o.seq;
+ if(o.editing&&!ed&&!S.editing){S.stash=S.draft;S.draft=o.draft;S.editing=o.editing} // The change ended an edit: go back into it
+ else if(S.editing===ed)for(const k in BLANK)if(S.draft[k]===after[k])S.draft[k]=o.draft[k]; // Put back form boxes the change filled, unless typed in since
+ // Linked data: drop it for jobs that are gone, bring it back for jobs that return,
+ // and put back a saved total or service date the change made, unless it was saved again since
+ for(const id in S.linked)if(!S.jobs.some(j=>j.id===id))delete S.linked[id];
+ for(const id in o.linked)if(S.jobs.some(j=>j.id===id)){const now=S.linked[id];if(!now)S.linked[id]=o.linked[id];else for(const p of ['billed','next'])if(now[p]===aL[id]?.[p])now[p]=o.linked[id][p]}
+ if(!S.jobs.some(j=>j.id===S.sel))S.sel='';
+ if(!S.sel&&S.linked[o.sel])S.sel=o.sel;
+ commit()}};
+$('table').onclick=e=>{
+ const h=e.target.closest('[data-sort]');
+ if(h){const k=h.dataset.sort;sortDir=k===sortBy?-sortDir:1;sortBy=k;drawTable();document.querySelector(`[data-sort="${k}"]`).focus();return}
+ const b=e.target.closest('[data-a]');if(!b)return;const j=S.jobs.find(x=>x.id===b.dataset.id),before=snap();
+ if(b.dataset.a==='sample'){
+  const t=new Date();[['Ahmed Raza','0300 5550101','LEB 4521','Toyota Corolla','Oil change',0,1,7500],['Sana Malik','0321 5550102','RIA 118','Honda City','Brake work',1,2,14500],['Imran Shah','0333 5550103','ICT 907','Suzuki Cultus','AC repair',2,3,11000],['Hina Tariq','0345 5550104','LEA 2290','Kia Sportage','Full service',3,4,26000]].forEach((r,i)=>{S.seq++;S.jobs.push({id:Date.now().toString(36)+S.seq,no:S.seq,status:STATUS[[1,0,2,0][i]],customer:r[0],phone:r[1],reg:r[2],vehicle:r[3],service:r[4],mechanic:mechs()[r[5]]||mechs()[0]||'Not set',due:iso(plus(t,r[6])),cost:r[7]});const j=S.jobs.at(-1);S.linked[j.id]=newLink(j)});commit();toast('4 sample jobs added',undoTo(before))}
+ else if(!j)return;
+ else if(b.dataset.a==='open')details(j);
+ else if(b.dataset.a==='edit'){if(!S.editing)S.stash=S.draft;S.editing=j.id;S.draft={};for(const k in BLANK)S.draft[k]=String(j[k]);clearMarks();commit();$('jobform').scrollIntoView({block:'center'});$('draft-customer').focus({preventScroll:true})}
+ else{S.jobs=S.jobs.filter(x=>x!==j);if(S.editing===j.id){S.editing='';S.draft=S.stash||{...BLANK};S.stash=null}delete S.linked[j.id];if(S.sel===j.id)S.sel='';commit();toast(jobNo(j)+' deleted',undoTo(before))}
+};
+$('table').onchange=e=>{const j=S.jobs.find(x=>x.id===e.target.dataset.st),v=e.target.value,id=e.target.id;if(!j)return;
+ const set=()=>{j.status=v;commit();$(id)?.focus({preventScroll:true})};
+ v==='Delivered'?deliver(j,set,()=>{drawTable();$(id)?.focus({preventScroll:true})}):set()};
+$('q').oninput=$('flt').onchange=drawTable;
+// A question box inside the page. yes() runs on the main button; no() on Cancel or the Esc key.
+// icon is the main button's icon: 'trash' also makes it red (only for deleting), 'up' or 'ok'.
+let askYes,askNo;
+const ask=(head,text,ok,yes,no,icon)=>{$('ask-h').textContent=head;$('ask-p').textContent=text;$('ask-ok').textContent=ok;$('ask-ok').className=icon==='trash'?'fill-danger':'main';$('ask-ok').dataset.i=icon;askYes=yes;askNo=no;$('ask').showModal()};
+$('ask-ok').onclick=()=>{const f=askYes;askNo=null;$('ask').close();f()};
+$('ask-no').onclick=()=>$('ask').close();
+$('ask').onclose=()=>{const f=askNo;askNo=null;f?.()};
+const jobCount=n=>n+(n===1?' job':' jobs');
+
+$('wipe').onclick=()=>{const n=S.jobs.length;ask('Delete all jobs?',`This deletes all ${jobCount(n)} in the table, and numbering starts at 1 again. You can press Undo straight after.`,'Delete all',()=>{
+ const b=snap();if(S.editing)S.draft=S.stash||{...BLANK};S.jobs=[];S.seq=0;S.editing='';S.stash=null;S.linked={};S.sel='';commit();toast(jobCount(n)+' deleted. Numbering starts at 1 again.',undoTo(b))},null,'trash')};
+$('csv').onclick=()=>{const c=v=>'"'+String(v).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';const r=shown();copy([['Job','Customer','Phone','Plate','Car','Service','Mechanic','Ready by','Cost','Status'],...r.map(j=>[jobNo(j),j.customer,j.phone,j.reg,j.vehicle,j.service,j.mechanic,j.due,j.cost,j.status])].map(x=>x.map(c).join(',')).join('\n'),r.length+(r.length===1?' row copied':' rows copied'))};
+// Save total: the bill goes into the job's Cost in the table, and the Estimated step is done
+$('e-save').onclick=()=>{const j=selJob(),l=link();if(!j)return;const b=snap();j.cost=l.billed=Math.round(total);if(S.editing===j.id)S.draft.cost=String(j.cost);commit();toast(`${jobNo(j)} cost is now ${money(total)}`,undoTo(b))};
+// Save next service: the date is kept with the job, and the Service date set step is done
+$('s-save').onclick=()=>{const j=selJob(),l=link();if(!j||!nextDue)return;const b=snap();l.next=nextDue;commit();toast(`${jobNo(j)} next service: ${nice(nextDue)}`,undoTo(b))};
+$('i-reset').onclick=()=>{const o=link()||S,b=o.chk;o.chk={};commit();toast('Inspection cleared',()=>{o.chk=b;commit()})};
+$('i-copy').onclick=()=>{const [n,p]=score(),chk=box('chk'),j=selJob();copy([S.set.name+' inspection',j&&`Job: ${jobNo(j)}, ${j.vehicle}, ${j.reg}`,`Score: ${p}% (${n} of 8 checked)`,...CHECKS.map(c=>c[1]+': '+(chk[c[0]]||'Not checked')),S.set.phone&&'Phone: '+S.set.phone].filter(Boolean).join('\n'),'Report copied')};
+// The Working on bar, the next step buttons, the progress steps and the job details box
+$('sel-job').onchange=e=>pickJob(e.target.value);
+$('wb-next').onclick=$('jn-go').onclick=e=>runNext(e.currentTarget.dataset.next);
+$('wb-steps').onclick=$('d-steps').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;const id=e.currentTarget.dataset.job;if(id!==S.sel)pickJob(id);if($('details').open)$('details').close();go(b.dataset.go)};
+$('d-go').onclick=()=>{$('details').close();pickJob(detailId);const nx=selJob()&&nextOf(selJob());go(nx&&TABS[nx[0]]?nx[0]:'inspect')};
+$('d-no').onclick=()=>$('details').close();
+$('toast').lastChild.onclick=()=>{$('toast').hidden=true;undoFn?.()};
+
+// Backup: the whole S object goes into a .json file, and a checked file can replace it
+const APP='workshop-job-desk';
+const okJob=j=>!!j&&typeof j==='object'&&typeof j.id==='string'&&j.id!==''&&Number.isInteger(j.no)&&j.no>0&&STATUS.includes(j.status)&&typeof j.cost==='number'&&j.cost>=0&&/^\d{4}-\d\d-\d\d$/.test(j.due)&&['customer','phone','reg','vehicle','service','mechanic'].every(k=>typeof j[k]==='string');
+const readBackup=text=>{
+ let o;try{o=JSON.parse(text)}catch{return {error:'This file could not be read. It is not a backup file.'}}
+ const d=o&&o.app===APP?o.data:null;
+ if(!d||typeof d!=='object'||!Array.isArray(d.jobs))return {error:'This file is not a Workshop job desk backup.'};
+ const i=d.jobs.findIndex(j=>!okJob(j));if(i>=0)return {error:`Job ${i+1} in this backup is damaged.`};
+ if(new Set(d.jobs.map(j=>j.no)).size<d.jobs.length||new Set(d.jobs.map(j=>j.id)).size<d.jobs.length)return {error:'This backup has two jobs with the same number.'};
+ return {data:d,when:/^\d{4}-\d\d-\d\d$/.test(o.savedOn)?o.savedOn:''};
+};
+const note=(t,bad)=>{$('b-msg').textContent=t;$('b-msg').classList.toggle('bad',!!bad)};
+$('b-down').onclick=()=>{
+ const name=`workshop-backup-${iso(new Date())}.json`,file=JSON.stringify({app:APP,version:1,savedOn:iso(new Date()),data:S},null,1);
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([file],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+ note(`Downloaded ${name} with ${jobCount(S.jobs.length)}. Keep it somewhere safe.`);
+};
+$('b-up').onclick=()=>$('b-file').click();
+$('b-file').onchange=async()=>{
+ const f=$('b-file').files[0];$('b-file').value='';if(!f)return;
+ const r=f.size>5e6?{error:'This file is too big to be a backup.'}:readBackup(await f.text());
+ if(r.error)return note(r.error+' Nothing was changed.',true);
+ const n=r.data.jobs.length;
+ ask('Replace your data?',`This backup${r.when?' from '+nice(r.when):''} has ${jobCount(n)}. Restoring it replaces everything in this browser now: ${jobCount(S.jobs.length)}, with their inspections, estimates and service dates, the settings and the form.`,'Replace my data',()=>{
+  const before=JSON.stringify(S),put=o=>{merge(o);S.tab='settings';$('q').value='';$('flt').value='';clearMarks();commit()};
+  put(r.data);note(`Backup restored: ${jobCount(n)}.`);
+  toast('Backup restored',()=>{put(JSON.parse(before));note('Restore undone. Your old data is back.')});
+ },()=>note('Restore cancelled. Nothing was changed.'),'up');
+};
+addEventListener('claude:export',e=>{if(S.jobs.length)e.detail.setRows('#table table',S.jobs.map(j=>({Job:jobNo(j),Customer:j.customer,Phone:j.phone,Plate:j.reg,Car:j.vehicle,Service:j.service,Mechanic:j.mechanic,'Ready by':j.due,Cost:j.cost,Status:j.status})))});
+}
+</script>
+</body>
+</html>
