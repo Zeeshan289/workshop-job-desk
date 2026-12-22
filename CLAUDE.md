@@ -51,12 +51,34 @@ Job entry → Inspection → Cost estimate → Service due → Delivered. Job en
 - On desktop, Open, Edit and Delete in the table are icon buttons with a tooltip (`title`) and an `aria-label`. On phones they show their words.
 - Hover styles live only inside `@media (hover: hover)`. Pressed (`:active`) styles come after them so they win. Keyboard focus is a 3px outline. Disabled buttons are muted and ignore hover. Transitions take 150ms and change only colour, border or shadow.
 - `prefers-reduced-motion` turns off all animations and transitions.
+- Pictures (look only):
+  - Header: an original SVG drawing of a workshop (`header svg.scene`: garage doors, a car on a lift, tools, tyres) under a dark blue cover (`--shade`), with white text. On phones the header is smaller and hides the subtitle.
+  - Splash: the road photo (`--photo-road`) under the same cover.
+  - "No jobs yet" box: the mechanic photo (`.empty-pic`, `--photo-mechanic`).
+  - Forms, tables and result cards keep their plain background.
+  - The photos are WebP files stored as base64 in section 13 of the CSS, so the page works offline. Together they are about 156 KB (the limit is 500 KB).
+- Car animations: one original side-view car drawing (`svg.car`, wheels in `.wh`). Every move plays once, uses only `transform` and `opacity`, and never takes clicks (`pointer-events:none` on the roads).
+  - Splash: the car drives across a road line in 1.2 s, wheels turning.
+  - Header: the car drives slowly along the road line at the bottom once (3.6 s), then parks.
+  - Job added: a car drives into the message (`toast(msg, undo, 'in')`). Delivered: it drives away (`'away'`).
+  - Progress steps: the small car (`#wb-car`, CSS variable `--at`) moves to the job's current step. It is hidden on phones, where the steps are 2 by 2.
+  - The CSS keeps each car's end position as its normal style, so with reduced motion the cars just stand still where they end.
 - Splash screen (`#splash`): shows the icon, the workshop name and a loading line once per browser session (`sessionStorage` key `workshop-splash`). A click or any key skips it. CSS fades it out after 1.2 s by itself, so it can never get stuck, even if a script fails. With reduced motion it just disappears after 1.2 s.
+
+## Photos (free licences, from Wikimedia Commons)
+| Where | Photo | Author | Licence |
+|---|---|---|---|
+| Splash screen | [Driving Going-to-the-Sun Road at Sunset](https://commons.wikimedia.org/wiki/File:Driving_Going-to-the-Sun_Road_at_Sunset_(50047388238).jpg) | Glacier National Park Service (GlacierNPS), 2018 | Public domain (work of the US National Park Service, `PD-USGov-NPS`) |
+| "No jobs yet" box | [Mechanic repairing car engine](https://commons.wikimedia.org/wiki/File:Mechanic_repairing_car_engine.jpg) | Bembety, 2024 | CC0 1.0 (public domain dedication) |
+
+- Both were cropped: the mechanic photo shows only the hands and engine (no face, no text on parts), and the road photo keeps the sharp left part.
+- The originals are kept outside the project, in the `photos` folder next to it, so they are not published.
+- The header picture is an original drawing, because no good CC0 or public domain workshop photo was found.
 
 ## Tests
 - `node tests/test.mjs` runs all checks in a separate headless Chrome profile (your own browser data is not touched). Screenshots go to the temp folder (`workshop-test-output`).
 - `node tests/requirements.mjs` checks the team lead's 6 requirements and prints PASS or FAIL for each (set `HEADED=1` to watch it).
-- The checks cover features, the job workflow and its links (per-job data after a refresh, delete and undo, backup, old data), the refresh rule, backup, sorting, the splash screen, hover, pressed, focus and disabled styles, text contrast in light and dark, and layout at 360, 768, 1366 and 1920px.
+- The checks cover the pictures (inside the page, under 500 KB, nothing loaded from outside), text contrast over the brightest part of each picture, the car animations (play once, short, transform and opacity only), reduced motion, offline use, features, the job workflow and its links (per-job data after a refresh, delete and undo, backup, old data), the refresh rule, backup, sorting, the splash screen, hover, pressed, focus and disabled styles, text contrast in light and dark, and layout at 360, 768, 1366 and 1920px.
 
 ## When changing it
 - Keep the storage key and the existing field names, or convert old data, so saved rows still load. If you add a field, add it to `fresh()` too, or `merge()` will drop it.

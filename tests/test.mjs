@@ -342,6 +342,84 @@ ok(r === 'Next entry: JC-6', 'saved data missing the counter still continues num
   await b.js(`localStorage.setItem('workshop-desk-v1',${JSON.stringify(keep)});return 1`); await b.reload(); await helpers();
 }
 
+// --- PICTURES and CAR ANIMATIONS (starts from empty data, puts the old data back at the end)
+{
+  const keep = await b.js(`return localStorage.getItem('workshop-desk-v1')`);
+  await b.js(`localStorage.clear();sessionStorage.clear();return 1`); await b.reload(); await helpers();
+
+  // The photos are inside the page as WebP, under 500 KB together, and nothing else is loaded from outside
+  r = await b.js(`const html=document.documentElement.outerHTML,photos=html.match(/data:image\\/webp;base64,[A-Za-z0-9+\\/=]+/g)||[];
+    const ext=[...document.querySelectorAll('img[src],image,source')].map(e=>e.getAttribute('src')||e.getAttribute('href')).filter(u=>u&&!u.startsWith('data:'));
+    const urls=(html.match(/url\\(["']?(https?:[^"')]+)/g)||[]);
+    const res=performance.getEntriesByType('resource').map(e=>new URL(e.name).hostname).filter(h=>!/^fonts\\.(googleapis|gstatic)\\.com$/.test(h));
+    const sizes=await Promise.all(photos.map(p=>new Promise(r=>{const i=new Image();i.onload=()=>r(i.naturalWidth+'x'+i.naturalHeight);i.onerror=()=>r('broken');i.src=p})));
+    return {n:new Set(photos).size,kb:Math.round(photos.reduce((a,p)=>a+p.length,0)/1024),sizes,ext,urls,res,
+      splash:getComputedStyle($$('splash')).backgroundImage.includes('data:image/webp'),scene:!!document.querySelector('header svg.scene'),
+      empty:!!document.querySelector('.empty .empty-pic')&&getComputedStyle(document.querySelector('.empty-pic')).backgroundImage.includes('data:image/webp'),
+      plain:[...document.querySelectorAll('.card')].every(c=>getComputedStyle(c).backgroundImage==='none')}`);
+  ok(r.n === 2 && r.kb < 500 && r.sizes.every(s => s !== 'broken'), `PICTURES: 2 WebP photos inside the page, ${r.kb} KB together (under 500 KB), both open`, r);
+  ok(r.splash && r.scene && r.empty && r.plain, 'PICTURES: photo on the splash, drawn workshop in the header, photo in "No jobs yet"; cards stay plain', r);
+  ok(!r.ext.length && !r.urls.length && !r.res.length, 'PICTURES: no picture or file is loaded from outside (only the Google font)', r);
+
+  // Text over the pictures: work out the brightest point of each picture under the dark blue cover
+  r = await b.js(`const lum=([r,g,b])=>{const f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};
+    const rgb=c=>c.match(/[\\d.]+/g).map(Number);
+    const shade=rgb(getComputedStyle(document.documentElement).getPropertyValue('--shade')),a=shade[3];
+    const worst=async src=>{const i=new Image();await new Promise(r=>{i.onload=r;i.src=src});const c=document.createElement('canvas');c.width=200;c.height=Math.round(200*i.naturalHeight/i.naturalWidth)||100;const x=c.getContext('2d');x.drawImage(i,0,0,c.width,c.height);
+      const d=x.getImageData(0,0,c.width,c.height).data;let m=0;for(let k=0;k<d.length;k+=4){const p=[0,1,2].map(j=>shade[j]*a+d[k+j]*(1-a));m=Math.max(m,lum(p))}return m};
+    const road=getComputedStyle(document.documentElement).getPropertyValue('--photo-road').match(/url\\("?([^")]+)/)[1];
+    const scene='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(document.querySelector('header svg.scene')));
+    const texts=[getComputedStyle($$('title')).color,getComputedStyle($$('sub')).color,getComputedStyle($$('splash-name')).color].map(c=>lum(rgb(c)));
+    const out={};for(const [k,src] of [['splash photo',road],['header drawing',scene]]){const w=await worst(src);out[k]=Math.min(...texts.map(t=>(Math.max(t,w)+.05)/(Math.min(t,w)+.05))).toFixed(2)}return out`);
+  ok(Object.values(r).every(v => +v >= 4.5), 'CONTRAST: white text stays 4.5:1 or better even over the brightest part of each picture', r);
+
+  // Animations: each plays once, short, moves only with transform and opacity, and never blocks a click
+  // Moves only: keyframe animations, and transitions of the step car (colour fades on hover are not moves)
+  const anims = (where) => b.js(`return document.getAnimations().filter(a=>a.effect?.target&&!a.effect.target.matches('#splash')&&(a instanceof CSSAnimation||a.effect.target.closest('.steps-car'))).map(a=>{const t=a.effect.getComputedTiming(),k=a.effect.getKeyframes().flatMap(f=>Object.keys(f)).filter(p=>!['offset','computedOffset','easing','composite'].includes(p));
+    const el=a.effect.target;return {name:a.animationName||a.transitionProperty,where:'${where}',header:!!el.closest('.hroad'),el:(el.closest('[class]')?.className.baseVal??el.closest('[class]')?.className)+'',end:t.endTime,props:[...new Set(k)].join()}})`);
+  const header = await anims('page open');
+  await b.js(`clk('t-jobs');setv('draft-customer','Car Test');setv('draft-phone','0300 1112223');setv('draft-reg','abc 1');setv('draft-vehicle','Sedan');setv('draft-service','Oil change');setv('draft-mechanic','Ali');setv('draft-due',today(2));setv('draft-cost','100');clk('save');return 1`);
+  const added = await anims('job added');
+  r = await b.js(`const t=$$('toast').querySelector('.tcar'),u=$$('toast').querySelector('button'),c=t.getBoundingClientRect(),s=$$('toast').querySelector('span').getBoundingClientRect();return {car:t.classList.contains('in')&&!!t.querySelector('svg'),apart:c.right<=s.left+1,saved:JSON.parse(localStorage.getItem('workshop-desk-v1')).jobs.length}`);
+  ok(r.car && r.apart && r.saved === 1, 'ANIMATION: a small car drives into the "added to the table" message, beside the text; the job is saved at once', r);
+  await b.js(`clk('t-inspect');return 1`); await sleep(50);
+  await b.js(`for(const k of ['oil','brakes','tyres','battery','coolant','lights','susp','ac'])clk('chk-'+k+'-Good');return 1`);
+  const steps = await anims('step done');
+  r = await b.js(`const c=$$('wb-car');return {at:c.style.getPropertyValue('--at'),go:c.classList.contains('go'),road:getComputedStyle($$('wb-road')).pointerEvents,head:getComputedStyle(document.querySelector('.hroad')).pointerEvents}`);
+  ok(r.at === '2' && r.go && r.road === 'none' && r.head === 'none', 'ANIMATION: the step car moves to the current step; car roads never take clicks', r);
+  await b.js(`clk('t-jobs');setv('st-'+JSON.parse(localStorage.getItem('workshop-desk-v1')).jobs[0].id,'Delivered');return 1`);
+  const away = await anims('delivered');
+  r = await b.js(`return {away:$$('toast').querySelector('.tcar').classList.contains('away'),text:$$('toast').querySelector('span').textContent}`);
+  ok(r.away && r.text === 'JC-1 marked delivered', 'ANIMATION: the car drives away in the "delivered" message', r);
+  const all = [...header, ...added, ...steps, ...away];
+  const bad = all.filter(a => !Number.isFinite(a.end) || a.end > (a.header ? 4000 : 1500) || a.props.split(',').some(p => p && !['transform', 'opacity'].includes(p)));
+  ok(all.length >= 8 && all.some(a => a.header) && all.some(a => !a.header) && !bad.length, `ANIMATION: all ${all.length} moves play once, end within 1.5 s (header drive within 4 s), and use only transform and opacity`, bad.length ? bad : all.map(a => a.name + '@' + a.where + ':' + Math.round(a.end)).join(' '));
+  await b.js(`clk('t-jobs');return 1`); const h1 = await b.js(`return document.querySelector('header').getBoundingClientRect().height`);
+  await sleep(4200);
+  r = await b.js(`return {h:document.querySelector('header').getBoundingClientRect().height,left:document.getAnimations().filter(a=>a.playState==='running').map(a=>a.animationName||a.transitionProperty),x:new DOMMatrix(getComputedStyle(document.querySelector('.hcar')).transform).m41}`);
+  ok(r.h === h1 && !r.left.length && r.x > 0, 'ANIMATION: after 4 s nothing is still moving, the header car is parked and the layout did not change', { ...r, before: h1 });
+
+  // Reduced motion: no animation at all, cars simply stand still
+  await b.media([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await b.js(`sessionStorage.clear();return 1`); await b.reload(); await helpers();
+  await b.js(`clk('t-jobs');setv('draft-customer','Still Car');setv('draft-phone','0300 1112223');setv('draft-reg','abc 2');setv('draft-vehicle','Sedan');setv('draft-service','Oil change');setv('draft-mechanic','Ali');setv('draft-due',today(2));setv('draft-cost','100');clk('save');clk('t-inspect');clk('chk-oil-Good');return 1`);
+  r = await b.js(`return {moving:document.getAnimations().filter(a=>!a.effect.target.matches('#splash')).map(a=>a.animationName||a.transitionProperty),park:new DOMMatrix(getComputedStyle(document.querySelector('.hcar')).transform).m41>0,trans:getComputedStyle($$('wb-car')).transitionDuration}`);
+  ok(!r.moving.length && r.park && r.trans === '0s', 'REDUCED MOTION: no car moves; the header car is shown parked', r);
+  await b.media([]);
+
+  // Offline: with no network at all the page, its photos and saving still work
+  await b.send('Network.enable'); await b.send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  await b.js(`sessionStorage.clear();return 1`); await b.reload(); await helpers();
+  r = await b.js(`const p=[...document.documentElement.outerHTML.matchAll(/data:image\\/webp;base64,[A-Za-z0-9+\\/=]+/g)].map(m=>m[0]);
+    const okImg=await Promise.all(p.map(s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i.naturalWidth>0);i.onerror=()=>r(false);i.src=s})));
+    const n=rows().length;clk('t-jobs');setv('draft-customer','Offline');setv('draft-phone','0300 1112223');setv('draft-reg','off 1');setv('draft-vehicle','Sedan');setv('draft-service','Oil change');setv('draft-mechanic','Ali');setv('draft-due',today(2));setv('draft-cost','100');clk('save');
+    return {online:navigator.onLine,photos:okImg,added:rows().length-n,font:getComputedStyle(document.body).fontFamily.slice(0,30),tabs:document.querySelectorAll('[role=tab]').length}`);
+  await b.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  ok(!r.online && r.photos.length === 2 && r.photos.every(Boolean) && r.added === 1 && r.tabs === 5, 'OFFLINE: with no internet the page opens, shows both photos and saves a new job', r);
+
+  await b.js(`localStorage.setItem('workshop-desk-v1',${JSON.stringify(keep)});return 1`); await b.reload(); await helpers();
+}
+
 ok(b.errors.length === 0, 'no JavaScript errors', b.errors);
 
 // --- SPLASH screen
